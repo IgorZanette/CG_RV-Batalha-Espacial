@@ -24,6 +24,10 @@ public class UIManager : MonoBehaviour
     [SerializeField] GameObject rankingMenu;
     [SerializeField] GameObject howToPlayMenu;
     [SerializeField] EndScreenUI endScreen;
+    [SerializeField] GameObject stageSelectMenu;
+    [SerializeField] GameObject shopMenu;
+
+    public bool HasStageSelect => stageSelectMenu != null;
 
     [Header("Cabeçalhos de fim de partida (mundo)")]
     [SerializeField] GameObject gameOverGO;
@@ -37,6 +41,8 @@ public class UIManager : MonoBehaviour
         SetActive(settingsMenu, false);
         SetActive(rankingMenu, false);
         SetActive(howToPlayMenu, false);
+        SetActive(stageSelectMenu, false);
+        SetActive(shopMenu, false);
         HideEndScreen();
     }
 
@@ -48,6 +54,8 @@ public class UIManager : MonoBehaviour
         SetActive(settingsMenu, false);
         SetActive(rankingMenu, false);
         SetActive(howToPlayMenu, false);
+        SetActive(stageSelectMenu, false);
+        SetActive(shopMenu, false);
         HideEndScreen();
     }
 
@@ -80,10 +88,16 @@ public class UIManager : MonoBehaviour
     public void CloseRanking() => SetActive(rankingMenu, false);
     public void OpenHowToPlay() => SetActive(howToPlayMenu, true);
     public void CloseHowToPlay() => SetActive(howToPlayMenu, false);
+    public void OpenStageSelect() => SetActive(stageSelectMenu, true);
+    public void CloseStageSelect() => SetActive(stageSelectMenu, false);
+    public void OpenShop() => SetActive(shopMenu, true);
+    public void CloseShop() => SetActive(shopMenu, false);
 
     // Fecha o painel de cima (ESC). Devolve true se fechou algo.
     public bool CloseTopPanel()
     {
+        if (IsActive(shopMenu)) { CloseShop(); return true; }
+        if (IsActive(stageSelectMenu)) { CloseStageSelect(); return true; }
         if (IsActive(howToPlayMenu)) { CloseHowToPlay(); return true; }
         if (IsActive(settingsMenu)) { CloseSettings(); return true; }
         if (IsActive(rankingMenu)) { CloseRanking(); return true; }

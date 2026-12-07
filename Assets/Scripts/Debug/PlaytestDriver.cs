@@ -53,11 +53,25 @@ public class PlaytestDriver : MonoBehaviour
         gm.pauseOnFocusLoss = false;
         SetField(gm, "debugDifficultyOverride", debugSettings);
 
+        // Bloqueia o teclado/controle durante o teste para o jogador não interferir
+        var actions = UnityEngine.InputSystem.InputSystem.actions;
+        if (actions != null) actions.Disable();
+
+        // Progresso limpo durante o teste (o do jogador é restaurado no fim)
+        string savedProgress = PlayerPrefs.GetString("Progress_v1", "");
+        ProgressManager.ResetAll();
+        Check(ProgressManager.Data.coins == 0 && ProgressManager.Data.GetUnlocked("Normal") == 1, "Progresso novo começa com 0 moedas e 1 fase");
+
         // ---------- início ----------
-        gm.StartGamePlay();
+        gm.ReturnToMainMenu();
+        yield return new WaitForSecondsRealtime(0.3f);
+        gm.PlayStage(1);
+        yield return null;
+        Check(gm.State == GameManager.GameManagerState.Opening, "Fase 2 bloqueada não começa");
+        gm.PlayStage(0);
         yield return new WaitForSeconds(0.3f);
         Check(gm.State == GameManager.GameManagerState.Gameplay, "Partida começa no estado Gameplay");
-        Check(player.gameObject.activeSelf && player.Lives == 3, "Nave ativa com 3 vidas");
+        Check(player.gameObject.activeSelf && player.Lives == player.MaxLives, "Nave ativa com vidas cheias (" + player.Lives + ")");
         Check(session.Score == 0 && session.Kills == 0, "Pontos e abates zerados");
         Check(gm.gameTimer.IsRunning && gm.gameTimer.Remaining < gm.gameTimer.Duration, "Timer regressivo rodando");
         Check(gm.gameTimer.timerText.text.StartsWith("02:") || gm.gameTimer.timerText.text == "03:00", "Timer em mm:ss: " + gm.gameTimer.timerText.text);
@@ -69,14 +83,14 @@ public class PlaytestDriver : MonoBehaviour
         player.transform.position = Vector3.zero;
         Pools.Spawn(enemyPrefab, player.transform.position, Quaternion.identity);
         yield return new WaitForSeconds(0.25f);
-        Check(player.Lives == 2, "B1: colidir com inimigo tira 1 vida (vidas = " + player.Lives + ")");
+        Check(player.Lives == player.MaxLives - 1, "B1: colidir com inimigo tira 1 vida (vidas = " + player.Lives + ")");
         Check(session.Kills == 0 && session.Score == 0, "B1: colisão não conta abate nem pontos");
 
         // ---------- B2: invencibilidade ----------
         Check(player.IsInvulnerable, "B2: nave invencível logo após o dano");
         Pools.Spawn(enemyBulletPrefab, player.transform.position, Quaternion.identity).GetComponent<EnemyBullet>().Launch(Vector2.down, 0.01f);
         yield return new WaitForSeconds(0.2f);
-        Check(player.Lives == 2, "B2: tiro durante a invencibilidade não tira vida");
+        Check(player.Lives == player.MaxLives - 1, "B2: tiro durante a invencibilidade não tira vida");
         Pools.DespawnAll();
         yield return new WaitForSeconds(1.6f);
         Check(!player.IsInvulnerable, "B2: invencibilidade termina");
@@ -124,14 +138,14 @@ public class PlaytestDriver : MonoBehaviour
         pu = Pools.Spawn(powerUpPrefab, player.transform.position, Quaternion.identity);
         pu.GetComponent<PowerUp>().Setup(PowerUpType.ExtraLife);
         yield return new WaitForSeconds(0.2f);
-        Check(player.Lives == 3, "Power-up de vida extra devolve a vida (vidas = " + player.Lives + ")");
+        Check(player.Lives == player.MaxLives, "Power-up de vida extra devolve a vida (vidas = " + player.Lives + ")");
         pu = Pools.Spawn(powerUpPrefab, player.transform.position, Quaternion.identity);
         pu.GetComponent<PowerUp>().Setup(PowerUpType.Shield);
         yield return new WaitForSeconds(0.2f);
         Check(player.HasShield, "Power-up de escudo coletado");
         Pools.Spawn(enemyPrefab, player.transform.position, Quaternion.identity);
         yield return new WaitForSeconds(0.25f);
-        Check(player.Lives == 3 && !player.HasShield, "Escudo absorve uma colisão");
+        Check(player.Lives == player.MaxLives && !player.HasShield, "Escudo absorve uma colisão");
         Pools.DespawnAll();
         yield return new WaitForSeconds(0.6f);
 
@@ -180,6 +194,8 @@ public class PlaytestDriver : MonoBehaviour
         Check(gm.State == GameManager.GameManagerState.Victory, "Entrar no portal liberado dá vitória (estado = " + gm.State + ")");
         var end = FindFirstObjectByType<EndScreenUI>(FindObjectsInactive.Include);
         Check(end != null && end.gameObject.activeSelf, "Tela de fim de partida aparece");
+        Check(ProgressManager.Data.coins > 0, "Vitória dá moedas (" + ProgressManager.Data.coins + ")");
+        Check(ProgressManager.Data.GetUnlocked("Normal") == 1, "Vitória com dificuldade de debug não libera fase");
         Check(Pools.ActiveCount == 0, "Área de jogo limpa após a vitória (ativos = " + Pools.ActiveCount + ")");
         yield return new WaitForSeconds(5f);
         Check(gm.State == GameManager.GameManagerState.Victory, "Sem retorno automático ao menu (B7)");
@@ -207,6 +223,10 @@ public class PlaytestDriver : MonoBehaviour
         lines.Add(failures == 0 ? "RESULTADO: todos os testes passaram" : $"RESULTADO: {failures} falha(s)");
         Debug.Log("[PLAYTEST] " + lines[lines.Count - 1]);
         File.WriteAllLines(outputPath, lines);
+
+        if (actions != null) actions.Enable();
+        PlayerPrefs.SetString("Progress_v1", savedProgress);
+        ProgressManager.Reload();
     }
 }
 #endif

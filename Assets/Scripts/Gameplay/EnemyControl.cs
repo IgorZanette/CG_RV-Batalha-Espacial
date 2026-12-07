@@ -26,12 +26,28 @@ public class EnemyControl : MonoBehaviour, IPoolable
 
     public EnemyMovePattern Pattern => pattern;
 
-    void Awake() => sr = GetComponent<SpriteRenderer>();
+    BoxCollider2D box;
+
+    void Awake()
+    {
+        sr = GetComponent<SpriteRenderer>();
+        box = GetComponent<BoxCollider2D>();
+    }
+
+    // Sprite da fase atual (cada fase tem a sua frota); a hitbox acompanha o sprite.
+    void ApplyStageSprite()
+    {
+        var sprite = StageVisuals.RandomEnemySprite();
+        if (sprite == null || sr == null) return;
+        sr.sprite = sprite;
+        if (box != null) box.size = (Vector2)sprite.bounds.size * 0.7f;
+    }
 
     public void OnSpawned()
     {
         var s = DifficultyManager.Current;
         speed = s.enemySpeed;
+        ApplyStageSprite();
         isDestroyed = false;
         pattern = PickPattern(s);
         age = 0f;

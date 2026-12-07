@@ -163,7 +163,7 @@ SpriteRenderer:
   m_SortingLayerID: 1633384923
   m_SortingLayer: 2
   m_SortingOrder: 1
-  m_Sprite: {fileID: 21300000, guid: d515c7cd5b58bae43ba4b21c0bbcbc3b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7d95272325a4ed6459549d84b6325f54, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -261,6 +261,10 @@ MonoBehaviour:
   fallSpeed: 1.3
   body: {fileID: 7096431771281748180}
   label: {fileID: 5810280746690965692}
+  icons:
+  - {fileID: 21300000, guid: 7d95272325a4ed6459549d84b6325f54, type: 3}
+  - {fileID: 21300000, guid: 4478a0540bf3d9a40884d80bd23ec170, type: 3}
+  - {fileID: 21300000, guid: 889c5bb3ac9574846b9a9e13dc621584, type: 3}
 --- !u!1 &6635589550170809400
 GameObject:
   m_ObjectHideFlags: 0

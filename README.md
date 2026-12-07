@@ -26,12 +26,43 @@ Batalha Espacial Cabulosa é um shoot 'em up 2D. Você pilota uma nave por um ca
 
 ## 🎯 Regras
 
-- **Objetivo:** abater o número mínimo de naves inimigas (5 no Normal, 8 no Hard), derrotar o chefe e entrar no portal.
+- **Objetivo:** abater o número mínimo de naves inimigas (5 no Normal, 8 no Hard, mais nas fases seguintes), derrotar o chefe e entrar no portal.
 - **Partida:** 3 minutos. O timer é regressivo, fica vermelho no último minuto e pisca nos últimos 30 s.
-- **Vidas:** 3. Colidir com inimigos ou asteroides, ou levar um tiro, tira 1 vida e deixa a nave invencível por 1,5 s.
+- **Vidas:** 3 (até 5 com melhorias da loja). Colidir com inimigos ou asteroides, ou levar um tiro, tira 1 vida e deixa a nave invencível por 1,5 s.
 - **Chefe:** aparece entre 1 e 2 minutos de partida (antes, se a pontuação for alta). O portal surge quando ele é derrotado.
 - **Portal:** fica **trancado** (mostra "3/5") até você atingir o mínimo de abates. Tocar no portal trancado não encerra a partida. Depois de liberado ("ENTRE!"), entrar nele dá a vitória.
 - **Derrota:** perder todas as vidas ou deixar o tempo acabar.
+
+### Campanha
+
+São 3 fases, escolhidas na tela **Fases** (botão Jogar). Vencer uma fase libera a próxima, com progresso separado para Normal e Hard. Cada fase tem a própria frota, chefe, fundo e paleta, e aplica modificadores por cima da dificuldade (`Assets/Resources/Stages/*.asset`, ScriptableObject `StageDefinition`):
+
+| | Fase 1: Cinturão de asteroides | Fase 2: Nebulosa azul | Fase 3: Frota vermelha |
+| --- | --- | --- | --- |
+| Abates a mais | 0 | +2 | +4 |
+| Velocidade dos inimigos | 100% | 115% | 130% |
+| Intervalo de spawn | 100% | 85% | 70% |
+| Vida do chefe | 100% | 135% | 170% |
+| Moedas | ×1 | ×1,3 | ×1,6 |
+
+### Moedas e loja
+
+Toda partida dá moedas: 1 a cada 20 pontos, mais um bônus por vitória (30 + 20 por fase). Na **Loja** (pela tela Fases) elas compram melhorias permanentes e naves:
+
+| Melhoria | Níveis | Efeito por nível | Preço |
+| --- | --- | --- | --- |
+| Vida máxima | 2 | +1 vida | 200, 400 |
+| Cadência de tiro | 3 | -10% de tempo entre tiros | 100, 200, 300 |
+| Motor | 3 | +8% de velocidade | 80, 160, 240 |
+
+| Nave | Preço | Vantagem |
+| --- | --- | --- |
+| Falcão | inicial | equilibrada |
+| Vespa | 250 | +12% de velocidade |
+| Brasa | 400 | +12% de cadência |
+| Guardiã | 600 | começa com escudo |
+
+O progresso fica salvo em PlayerPrefs (JSON, chave `Progress_v1`).
 
 ### Pontuação
 
@@ -80,16 +111,18 @@ Em **Configurações**: volumes de música e efeitos, desligar o tremor de câme
 Assets/
 ├── Scripts/
 │   ├── Core/       Regras puras, sem MonoBehaviour (asmdef BatalhaEspacial.Core): spawn, portal,
-│   │               timer, pontuação, asteroides, ranking, DifficultySettings
+│   │               timer, pontuação, asteroides, ranking, fases, progressão e loja
 │   ├── Systems/    GameManager (máquina de estados), GameSession, GameEvents, Pools,
-│   │               SpawnDirector, UIManager, GameInput, TimeScaleController, ScreenBounds
+│   │               SpawnDirector, UIManager, GameInput, TimeScaleController, ScreenBounds,
+│   │               StageManager, ProgressManager
 │   ├── Gameplay/   Nave, inimigos, chefe, asteroides, tiros, portal, power-ups, spawners
-│   ├── UI/         HUD, ranking, tela de fim de partida, configurações
+│   ├── UI/         HUD, ranking, tela de fim de partida, configurações, seleção de fase, loja
 │   ├── Visual/     Tremor de câmera, flash de dano, parallax, paleta por área
 │   └── Debug/      PlaytestDriver (teste de fumaça da partida, só no Editor)
-├── Editor/         BatalhaSetup (menu Batalha → Configurar cena e assets), ScreenshotTool
+├── Editor/         BatalhaSetup e BatalhaContentSetup (menu Batalha), ScreenshotTool
 ├── Tests/EditMode/ Testes das regras do Core e dos assets de dificuldade
-├── Resources/      Dificuldades e material de flash
+├── Resources/      Dificuldades, fases (Stages) e material de flash
+├── Art/Kenney/     Sprites, fontes e sons do Space Shooter Redux (CC0)
 ├── Prefabs/        Nave, inimigos, chefe, asteroide, portal, power-up e painéis de UI
 └── Scenes/         Space-Battle.unity
 ```
@@ -104,8 +137,8 @@ Assets/
 
 ## 🧪 Testes
 
-- **EditMode (50 testes):** `Window → General → Test Runner → EditMode → Run All`. Cobrem as regras do portal, do spawn (incluindo a correção do intervalo que caía para 0,5 s no Hard), do timer, dos asteroides, da pontuação e do ranking, e validam os assets de dificuldade.
-- **Teste de fumaça da partida:** em Play Mode, adicione o componente `PlaytestDriver` a qualquer objeto. Ele joga uma partida roteirizada (colisões, invencibilidade, power-ups, pausa, chefe, portal trancado e liberado, vitória, replay) e grava o resultado em `Temp/playtest.log`.
+- **EditMode (67 testes):** `Window → General → Test Runner → EditMode → Run All`. Cobrem as regras do portal, do spawn (incluindo a correção do intervalo que caía para 0,5 s no Hard), do timer, dos asteroides, da pontuação, do ranking, das fases, das moedas e da loja, e validam os assets de dificuldade e de fase.
+- **Teste de fumaça da partida:** em Play Mode, adicione o componente `PlaytestDriver` a qualquer objeto. Ele joga uma partida roteirizada (fase bloqueada, colisões, invencibilidade, power-ups, pausa, chefe, portal trancado e liberado, vitória, moedas, replay), com o teclado bloqueado e o progresso do jogador preservado, e grava o resultado em `Temp/playtest.log`.
 
 ## 📦 Build
 
@@ -113,6 +146,12 @@ Assets/
 - **CI:** `.github/workflows/ci.yml` roda os testes EditMode e gera a build WebGL com [GameCI](https://game.ci). Exige os secrets `UNITY_LICENSE`, `UNITY_EMAIL` e `UNITY_PASSWORD`.
 
 ## 🎨 Créditos
+
+### Arte da Kenney
+
+Naves, inimigos, chefes, tiros, meteoros, power-ups, escudo, fundos, a fonte Kenvector Future e o som da loja vêm do pacote **[Space Shooter Redux](https://kenney.nl/assets/space-shooter-redux)**, de Kenney Vleugels ([kenney.nl](https://www.kenney.nl)), licença **CC0** (domínio público; crédito opcional, mas feito aqui por gentileza). A cópia foi baixada da [página oficial no OpenGameArt](https://opengameart.org/content/space-shooter-redux) e o `License.txt` original está em `Assets/Art/Kenney/`.
+
+### Demais assets
 
 > ⚠️ As origens abaixo foram deduzidas pelos nomes dos arquivos e **precisam ser confirmadas** pela equipe antes de publicar o jogo.
 
@@ -122,7 +161,7 @@ Assets/
 | `mixkit-falling-hit-757.wav` | Mixkit (a confirmar) | Mixkit Free License (a confirmar) |
 | `Laser_Shoot16.wav`, `Explosion2.wav` | gerados com bfxr/jsfxr (a confirmar) | — |
 | `06. Level Complete.mp3`, `09. Game Over.mp3` | a confirmar | a confirmar |
-| Sprites de naves, planetas, UI e explosões | a confirmar | a confirmar |
+| Sprites da UI (menu, botões, molduras, título), portal e planetas (desativados) | a confirmar | a confirmar |
 | Fonte Liberation Sans (padrão do TextMeshPro) | Red Hat | SIL Open Font License 1.1 |
 | Fonte Roboto Bold | Google | Apache 2.0 |
 

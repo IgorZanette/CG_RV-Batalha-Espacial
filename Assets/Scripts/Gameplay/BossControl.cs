@@ -33,6 +33,12 @@ public class BossControl : MonoBehaviour, IPoolable
     {
         var s = DifficultyManager.Current;
         maxHealth = health = Mathf.Max(1, s.bossHealth);
+        var stage = StageVisuals.Current;
+        if (stage != null && stage.bossSprite != null && sr != null)
+        {
+            sr.sprite = stage.bossSprite;
+            if (TryGetComponent(out BoxCollider2D box)) box.size = (Vector2)stage.bossSprite.bounds.size * 0.8f;
+        }
         entering = true;
         dead = false;
         age = 0f;

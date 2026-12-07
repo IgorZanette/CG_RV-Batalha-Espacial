@@ -65,14 +65,14 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<b><color=#FFD84D>OBJETIVO</color></b>\nDestrua 5 naves inimigas (8 no
-    Hard) com tiros e entre no portal antes de o tempo acabar. O portal aparece depois
-    do primeiro minuto, protegido por um chefe, e s\xF3 abre quando a meta de abates
-    \xE9 atingida.\n\n<b><color=#FFD84D>CONTROLES</color></b>\nMover: WASD, setas
-    ou anal\xF3gico\nAtirar (segure): Espa\xE7o, clique, A, X ou RT\nTurbo: Shift
-    ou LT\nPausar: Esc ou Start\n\n<b><color=#FFD84D>POWER-UPS</color></b>\n<color=#59BFFF>E</color>
-    escudo   <color=#FFBF40>3</color> tiro triplo   <color=#66FF80>+</color> vida
-    extra\n\nBater em naves e asteroides tira vida e n\xE3o conta abate."
+  m_text: "<b><color=#FFD84D>OBJETIVO</color></b>\nAbata 5 naves (8 no Hard; mais
+    nas fases seguintes), derrote o chefe e entre no portal antes de o tempo acabar.\n\n<b><color=#FFD84D>CAMPANHA</color></b>\n3
+    fases. Vencer uma libera a pr\xF3xima. Cada partida d\xE1 moedas para a loja:
+    vida m\xE1xima, cad\xEAncia, motor e naves novas.\n\n<b><color=#FFD84D>CONTROLES</color></b>\nMover:
+    WASD, setas ou anal\xF3gico\nAtirar (segure): Espa\xE7o, clique, A ou RT\nTurbo:
+    Shift ou LT     Pausar: Esc ou Start\n\n<b><color=#FFD84D>POWER-UPS</color></b>\n<color=#59BFFF>Escudo</color>  
+    <color=#FFBF40>Raio: tiro triplo</color>   <color=#66FF80>P\xEDlula: vida</color>\n\nBater
+    em naves e asteroides tira vida e n\xE3o conta abate."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -99,8 +99,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25
-  m_fontSizeBase: 25
+  m_fontSize: 23
+  m_fontSizeBase: 23
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

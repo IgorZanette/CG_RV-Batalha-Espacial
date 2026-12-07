@@ -7,6 +7,8 @@ public class PowerUp : MonoBehaviour, IPoolable
     [SerializeField] float fallSpeed = 1.3f;
     [SerializeField] SpriteRenderer body;
     [SerializeField] TMP_Text label;
+    [Tooltip("Ícones por tipo (Escudo, Tiro triplo, Vida extra). Sem ícone, usa a esfera colorida com letra.")]
+    [SerializeField] Sprite[] icons;
 
     PowerUpType type;
     bool collected;
@@ -25,8 +27,13 @@ public class PowerUp : MonoBehaviour, IPoolable
             case PowerUpType.TripleShot: color = new Color(1f, 0.75f, 0.25f); letter = "3"; break;
             default: color = new Color(0.4f, 1f, 0.5f); letter = "+"; break;
         }
-        if (body != null) body.color = color;
-        if (label != null) label.text = letter;
+        var icon = icons != null && (int)t < icons.Length ? icons[(int)t] : null;
+        if (body != null)
+        {
+            if (icon != null) body.sprite = icon;
+            body.color = icon != null ? Color.white : color;
+        }
+        if (label != null) label.text = icon != null ? "" : letter;
     }
 
     public void OnSpawned()

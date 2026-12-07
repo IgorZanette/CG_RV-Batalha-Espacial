@@ -18,6 +18,10 @@ public class GameManager : MonoBehaviour
     public RankingManager rankingManager;
     [SerializeField] AudioMixer audioMixer;
 
+    [Header("Fases")]
+    [SerializeField] StageVisuals stageVisuals;
+    [SerializeField] StageBanner stageBanner;
+
     [Header("Opções")]
     [Tooltip("Pausa sozinho quando a janela perde o foco")]
     public bool pauseOnFocusLoss = true;
@@ -33,6 +37,7 @@ public class GameManager : MonoBehaviour
     {
         Instance = this;
         DifficultyManager.LoadSaved();
+        StageManager.LoadSaved();
     }
 
     void OnEnable()
@@ -82,9 +87,12 @@ public class GameManager : MonoBehaviour
     {
         ResetMatch();
 
-        var settings = ApplyDifficulty();
+        var stage = StageManager.Current;
+        var settings = ApplyDifficulty(stage);
         state = GameManagerState.Gameplay;
         ui.ShowGameplay();
+        if (stageVisuals != null) stageVisuals.Apply(stage);
+        if (stageBanner != null) stageBanner.Show(stage, StageManager.SelectedIndex);
         player.Init();
         session.ResetSession(settings);
         spawns.ScheduleAll();
@@ -100,6 +108,7 @@ public class GameManager : MonoBehaviour
         spawns.ClearPlayfield();
         gameTimer.ResetTimer();
         player.gameObject.SetActive(false);
+        if (stageBanner != null) stageBanner.Hide();
     }
 
     void EndMatch(MatchResult result)
@@ -121,9 +130,26 @@ public class GameManager : MonoBehaviour
         gameTimer.StopTimer();
         spawns.ClearPlayfield();
         player.gameObject.SetActive(false);
+        if (stageBanner != null) stageBanner.Hide();
+
+        // Progressão: moedas sempre; vitória libera a próxima fase
+        var stage = StageManager.Current;
+        int stageIndex = StageManager.SelectedIndex;
+        var progress = ProgressManager.Data;
+        int coins = ProgressionRules.CoinsForMatch(session.Score, result == MatchResult.Victory, stageIndex, stage != null ? stage.coinMultiplier : 1f);
+        ProgressionRules.AddCoins(progress, coins);
+        bool unlockedNext = result == MatchResult.Victory && DifficultyManager.Override == null
+            && ProgressionRules.RegisterVictory(progress, settings.rankingKey, stageIndex, StageManager.Count);
+        ProgressManager.Save();
 
         var summary = new MatchSummary
         {
+            stageIndex = stageIndex,
+            stageName = stage != null ? stage.displayName : "",
+            coinsEarned = coins,
+            unlockedNextStage = unlockedNext,
+            canPlayNextStage = result == MatchResult.Victory && StageManager.HasNext
+                && StageRules.IsUnlocked(stageIndex + 1, progress.GetUnlocked(settings.rankingKey)),
             result = result,
             score = session.Score,
             kills = session.Kills,
@@ -137,14 +163,14 @@ public class GameManager : MonoBehaviour
         GameEvents.MatchEnded(result);
     }
 
-    DifficultySettings ApplyDifficulty()
+    DifficultySettings ApplyDifficulty(StageDefinition stage)
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         DifficultyManager.Override = debugDifficultyOverride;
 #else
         DifficultyManager.Override = null;
 #endif
-        return DifficultyManager.Current;
+        return DifficultyManager.ComposeForStage(stage);
     }
 
     void HandlePlayerDied() => EndMatch(MatchResult.GameOver);
@@ -157,9 +183,30 @@ public class GameManager : MonoBehaviour
 
     // ---------- Chamados pelos botões da UI ----------
 
-    public void StartGamePlay() => StartMatch();
+    // Botão "Jogar" do menu: abre a seleção de fase (sem fases cadastradas, começa direto).
+    public void StartGamePlay()
+    {
+        if (StageManager.Count > 0 && ui.HasStageSelect) ui.OpenStageSelect();
+        else StartMatch();
+    }
 
     public void ReplayGame() => StartMatch();
+
+    // Começa a fase indicada, se estiver liberada na dificuldade atual.
+    public void PlayStage(int index)
+    {
+        int unlocked = ProgressManager.Data.GetUnlocked(DifficultyManager.Get(DifficultyManager.CurrentDifficulty).rankingKey);
+        if (!StageRules.IsUnlocked(index, unlocked)) return;
+        StageManager.Select(index);
+        StartMatch();
+    }
+
+    public void PlayNextStage() => PlayStage(StageManager.SelectedIndex + 1);
+
+    public void OpenStageSelect() => ui.OpenStageSelect();
+    public void CloseStageSelect() => ui.CloseStageSelect();
+    public void OpenShop() => ui.OpenShop();
+    public void CloseShop() => ui.CloseShop();
 
     public void ReturnToMainMenu()
     {
@@ -218,6 +265,11 @@ public class GameManager : MonoBehaviour
 
 public struct MatchSummary
 {
+    public int stageIndex;
+    public string stageName;
+    public int coinsEarned;
+    public bool unlockedNextStage;
+    public bool canPlayNextStage;
     public MatchResult result;
     public int score;
     public int kills;

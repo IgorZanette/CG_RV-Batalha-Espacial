@@ -16,6 +16,9 @@ public class AtmosphericTint : MonoBehaviour
 
     SpriteRenderer sr;
 
+    // Cor base antes da névoa (StageVisuals muda o tom do fundo por fase).
+    public Color BaseColor { get => baseColor; set => baseColor = value; }
+
     void OnEnable() => sr = GetComponent<SpriteRenderer>();
 
     void LateUpdate()

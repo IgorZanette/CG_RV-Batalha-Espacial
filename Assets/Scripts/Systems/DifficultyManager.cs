@@ -10,6 +10,9 @@ public static class DifficultyManager
     // Usado só no Editor/development build (ex.: Debug.asset com 1 abate exigido).
     public static DifficultySettings Override { get; set; }
 
+    // Dificuldade com os modificadores da fase atual, montada no início de cada partida.
+    public static DifficultySettings Composed { get; private set; }
+
     static DifficultySettings normal, hard;
 
     public static DifficultySettings Current
@@ -17,8 +20,17 @@ public static class DifficultyManager
         get
         {
             if (Override != null) return Override;
+            if (Composed != null) return Composed;
             return Get(CurrentDifficulty);
         }
+    }
+
+    // Monta a dificuldade da partida: base escolhida + fase. Com Override (debug), usa o Override puro.
+    public static DifficultySettings ComposeForStage(StageDefinition stage)
+    {
+        if (Composed != null) Object.Destroy(Composed);
+        Composed = Override != null ? null : StageRules.Compose(Get(CurrentDifficulty), stage);
+        return Current;
     }
 
     public static DifficultySettings Get(Difficulty difficulty)
@@ -35,6 +47,7 @@ public static class DifficultyManager
     public static void Select(Difficulty difficulty)
     {
         CurrentDifficulty = difficulty;
+        Composed = null;
         PlayerPrefs.SetInt("Difficulty", (int)difficulty);
     }
 
@@ -60,6 +73,7 @@ public static class DifficultyManager
     static void ResetStatics()
     {
         Override = null;
+        Composed = null;
         normal = null;
         hard = null;
         CurrentDifficulty = Difficulty.Normal;

@@ -11,6 +11,7 @@ public class EndScreenUI : MonoBehaviour
     [SerializeField] TMP_InputField initialsInput;
     [SerializeField] Button replayButton;
     [SerializeField] Button menuButton;
+    [SerializeField] Button nextStageButton;
     [SerializeField] RankingManager rankingManager;
 
     MatchSummary summary;
@@ -22,6 +23,7 @@ public class EndScreenUI : MonoBehaviour
     {
         if (replayButton != null) replayButton.onClick.AddListener(OnReplay);
         if (menuButton != null) menuButton.onClick.AddListener(OnMenu);
+        if (nextStageButton != null) nextStageButton.onClick.AddListener(OnNextStage);
         if (initialsInput != null)
         {
             initialsInput.characterLimit = 3;
@@ -42,17 +44,34 @@ public class EndScreenUI : MonoBehaviour
 
         string time = TimerFormat.Elapsed(s.elapsed);
         string kills = s.kills >= s.killsRequired ? $"{s.kills}/{s.killsRequired} OK" : $"{s.kills}/{s.killsRequired}";
-        string text = $"Pontuação: {ScoreRules.Format(s.score)}\nAbates: {kills}\nTempo: {time}";
+        string header = string.IsNullOrEmpty(s.stageName) ? "" : s.stageName;
+        if (s.difficulty != null) header += (header.Length > 0 ? " - " : "") + s.difficulty.displayName;
+        string text = header.Length > 0 ? $"<size=80%>{header}</size>\n" : "";
+        text += $"Pontuação: {ScoreRules.Format(s.score)}\nAbates: {kills}   Tempo: {time}";
         if (s.timeBonus > 0) text += $"\nBônus de tempo: +{s.timeBonus}";
-        if (s.difficulty != null) text += $"\nDificuldade: {s.difficulty.displayName}";
+        text += $"\n<color=#FFD54A>Moedas: +{s.coinsEarned}</color>";
+        if (s.unlockedNextStage) text += "\n<color=#7CFF9A>Nova fase liberada!</color>";
         if (statsText != null) statsText.text = text;
 
+        if (nextStageButton != null)
+        {
+            nextStageButton.gameObject.SetActive(s.canPlayNextStage);
+            // Dois botões centralizados, ou três quando há "Próxima fase"
+            float spread = s.canPlayNextStage ? 170f : 95f;
+            SetX(replayButton, -spread);
+            SetX(menuButton, s.canPlayNextStage ? 0f : spread);
+            SetX(nextStageButton, spread);
+        }
         if (newRecordGroup != null) newRecordGroup.SetActive(pendingRecord);
         if (pendingRecord && initialsInput != null)
         {
             initialsInput.text = PlayerPrefs.GetString(LastInitialsKey, "");
             initialsInput.Select();
             initialsInput.ActivateInputField();
+        }
+        else if (s.canPlayNextStage && nextStageButton != null)
+        {
+            nextStageButton.Select();
         }
         else if (replayButton != null)
         {
@@ -93,6 +112,19 @@ public class EndScreenUI : MonoBehaviour
     {
         SubmitRecord();
         GameManager.Instance.ReplayGame();
+    }
+
+    static void SetX(Button b, float x)
+    {
+        if (b == null) return;
+        var rt = (RectTransform)b.transform;
+        rt.anchoredPosition = new Vector2(x, rt.anchoredPosition.y);
+    }
+
+    void OnNextStage()
+    {
+        SubmitRecord();
+        GameManager.Instance.PlayNextStage();
     }
 
     void OnMenu()

@@ -26,14 +26,45 @@ Batalha Espacial Cabulosa ("Awesome Space Battle") is a 2D shoot 'em up. You fly
 
 ## 🎯 Rules
 
-- **Goal:** shoot down the minimum number of enemy ships (5 on Normal, 8 on Hard), defeat the boss and enter the portal.
+- **Goal:** shoot down the minimum number of enemy ships (5 on Normal, 8 on Hard, more in later stages), defeat the boss and enter the portal.
 - **Match length:** 3 minutes. The countdown turns red in the last minute and blinks in the last 30 seconds.
-- **Lives:** you have 3. Colliding with an enemy or asteroid, or being shot, costs 1 life and makes you invulnerable for 1.5 seconds.
+- **Lives:** you have 3 (up to 5 with shop upgrades). Colliding with an enemy or asteroid, or being shot, costs 1 life and makes you invulnerable for 1.5 seconds.
 - **Boss:** appears between 1 and 2 minutes into the match, or earlier if your score is high. The portal spawns once the boss is defeated.
 - **Portal:**
   - It stays **locked** until you reach the kill requirement, showing your progress (e.g. "3/5"). Touching a locked portal does not end the match.
   - Once it shows "ENTRE!" ("enter!"), flying into it wins the match.
 - **Defeat:** you lose by running out of lives or running out of time.
+
+### Campaign
+
+There are 3 stages, picked on the **Stages** screen (the Play button). Beating a stage unlocks the next one, with separate progress for Normal and Hard. Each stage has its own fleet, boss, background and palette, and applies modifiers on top of the difficulty (`Assets/Resources/Stages/*.asset`, using the `StageDefinition` ScriptableObject):
+
+| | Stage 1 | Stage 2 | Stage 3 |
+| --- | --- | --- | --- |
+| Extra kills | 0 | +2 | +4 |
+| Enemy speed | 100% | 115% | 130% |
+| Spawn interval | 100% | 85% | 70% |
+| Boss health | 100% | 135% | 170% |
+| Coins | ×1 | ×1.3 | ×1.6 |
+
+### Coins and shop
+
+Every match pays coins: 1 per 20 points, plus a victory bonus (30 + 20 per stage). The **Shop** (from the Stages screen) sells permanent upgrades and ships:
+
+| Upgrade | Levels | Per level | Price |
+| --- | --- | --- | --- |
+| Max lives | 2 | +1 life | 200, 400 |
+| Fire rate | 3 | -10% time between shots | 100, 200, 300 |
+| Engine | 3 | +8% speed | 80, 160, 240 |
+
+| Ship | Price | Perk |
+| --- | --- | --- |
+| Falcão | starter | balanced |
+| Vespa | 250 | +12% speed |
+| Brasa | 400 | +12% fire rate |
+| Guardiã | 600 | starts with a shield |
+
+Progress is saved in PlayerPrefs as JSON (key `Progress_v1`).
 
 ### Scoring
 
@@ -87,14 +118,17 @@ The **Settings** menu has:
 ```
 Assets/
 ├── Scripts/
-│   ├── Core/       Pure rules with no MonoBehaviours (asmdef BatalhaEspacial.Core)
-│   ├── Systems/    GameManager state machine, GameSession, GameEvents, Pools, SpawnDirector, UIManager, input, time scale
+│   ├── Core/       Pure rules with no MonoBehaviours (asmdef BatalhaEspacial.Core), including stages, progression and shop
+│   ├── Systems/    GameManager state machine, GameSession, GameEvents, Pools, SpawnDirector, UIManager, input, time scale,
+│   │               StageManager, ProgressManager
 │   ├── Gameplay/   Player, enemies, boss, asteroids, bullets, portal, power-ups, spawners
-│   ├── UI/         HUD, leaderboard, end screen, settings
+│   ├── UI/         HUD, leaderboard, end screen, settings, stage select, shop
 │   ├── Visual/     Camera shake, hit flash, parallax, per-area palette
 │   └── Debug/      PlaytestDriver (Editor-only smoke test)
-├── Editor/         BatalhaSetup (menu Batalha → Configurar cena e assets), ScreenshotTool
-├── Tests/EditMode/ Tests for the Core rules and the difficulty assets
+├── Resources/      Difficulty and stage assets
+├── Art/Kenney/     Space Shooter Redux sprites, fonts and sounds (CC0)
+├── Editor/         BatalhaSetup and BatalhaContentSetup (Batalha menu), ScreenshotTool
+├── Tests/EditMode/ Tests for the Core rules and the difficulty and stage assets
 └── ...
 ```
 
@@ -114,10 +148,10 @@ Assets/
 
 ## 🧪 Tests
 
-- **EditMode, 50 tests:** open `Window → General → Test Runner → EditMode → Run All`.
+- **EditMode, 67 tests:** open `Window → General → Test Runner → EditMode → Run All`.
 - **Match smoke test:**
   - In Play Mode, add the `PlaytestDriver` component to any GameObject.
-  - It plays a scripted match and writes the results to `Temp/playtest.log`.
+  - It plays a scripted match (41 checks, including locked stages and coins) and writes the results to `Temp/playtest.log`. Keyboard input is blocked while it runs, and the player's progress is restored afterwards.
 
 ## 📦 Build
 
@@ -127,7 +161,9 @@ Assets/
 
 ## 🎨 Credits and 👥 team
 
-See the Portuguese [README](README.md#-créditos) for asset credits and team contributions.
+Ships, enemies, bosses, lasers, meteors, power-ups, shield, backgrounds, the Kenvector Future font and the shop sound come from **[Space Shooter Redux](https://kenney.nl/assets/space-shooter-redux)** by Kenney ([kenney.nl](https://www.kenney.nl)), licensed **CC0**. The original `License.txt` is in `Assets/Art/Kenney/`.
+
+See the Portuguese [README](README.md#-créditos) for the other asset credits and team contributions.
 
 ## 📄 License
 

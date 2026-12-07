@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayerID: 1633384923
   m_SortingLayer: 2
   m_SortingOrder: 0
-  m_Sprite: {fileID: -8868581108171312049, guid: 659d45f75ba5e3e4c9aa8b50cd8f10b2, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c0b25528e09de214698c459fad357756, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -103,7 +103,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1369300414370607998}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 23be12eafe2a0d5429988acbc1ac867e, type: 2}
   m_CullingMode: 0
@@ -173,13 +173,13 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.72, y: 0.72}
+    oldSize: {x: 0.5470588, y: 0.49411765}
     newSize: {x: 0.72, y: 0.72}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.35, y: 0.38}
+  m_Size: {x: 0.38294116, y: 0.34588236}
   m_EdgeRadius: 0
 --- !u!1 &2990589080762406979
 GameObject:

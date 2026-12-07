@@ -380,7 +380,7 @@ public static class BatalhaSetup
         });
     }
 
-    static void EditPrefab(string path, System.Func<GameObject, bool> edit)
+    internal static void EditPrefab(string path, System.Func<GameObject, bool> edit)
     {
         var root = PrefabUtility.LoadPrefabContents(path);
         try
@@ -411,7 +411,7 @@ public static class BatalhaSetup
         return light;
     }
 
-    static void ApplyToAllSortingLayers(Light2D light)
+    internal static void ApplyToAllSortingLayers(Light2D light)
     {
         var so = new SerializedObject(light);
         var prop = so.FindProperty("m_ApplyToSortingLayers");
@@ -1087,7 +1087,7 @@ public static class BatalhaSetup
 
     // ------------------------------------------------------------------ utilitários
 
-    static Transform Find(Scene scene, string path, bool required = true)
+    internal static Transform Find(Scene scene, string path, bool required = true)
     {
         var parts = path.Split(new[] { '/' }, 2);
         foreach (var root in scene.GetRootGameObjects())
@@ -1109,13 +1109,13 @@ public static class BatalhaSetup
         return go;
     }
 
-    static T GetOrAdd<T>(GameObject go) where T : Component
+    internal static T GetOrAdd<T>(GameObject go) where T : Component
     {
         var c = go.GetComponent<T>();
         return c != null ? c : go.AddComponent<T>();
     }
 
-    static void SetRef(Object target, string field, Object value)
+    internal static void SetRef(Object target, string field, Object value)
     {
         var so = new SerializedObject(target);
         var prop = so.FindProperty(field);
@@ -1131,19 +1131,19 @@ public static class BatalhaSetup
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    static void SetArray(SerializedProperty prop, Object[] values)
+    internal static void SetArray(SerializedProperty prop, Object[] values)
     {
         prop.arraySize = values.Length;
         for (int i = 0; i < values.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
     }
 
-    static void SetLayerRecursive(GameObject go, int layer)
+    internal static void SetLayerRecursive(GameObject go, int layer)
     {
         go.layer = layer;
         foreach (Transform child in go.transform) SetLayerRecursive(child.gameObject, layer);
     }
 
-    static RectTransform NewUI(string name, Transform parent)
+    internal static RectTransform NewUI(string name, Transform parent)
     {
         var go = new GameObject(name, typeof(RectTransform));
         go.layer = LayerMask.NameToLayer("UI");
@@ -1152,7 +1152,7 @@ public static class BatalhaSetup
         return rt;
     }
 
-    static void Stretch(RectTransform rt, Vector2 offsetMin, Vector2 offsetMax)
+    internal static void Stretch(RectTransform rt, Vector2 offsetMin, Vector2 offsetMax)
     {
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;
@@ -1160,7 +1160,7 @@ public static class BatalhaSetup
         rt.offsetMax = offsetMax;
     }
 
-    static TextMeshProUGUI CreateText(Transform parent, string name, string text, float size, TextAlignmentOptions align, Color color)
+    internal static TextMeshProUGUI CreateText(Transform parent, string name, string text, float size, TextAlignmentOptions align, Color color)
     {
         var rt = NewUI(name, parent);
         rt.sizeDelta = new Vector2(300f, 60f);
@@ -1175,7 +1175,7 @@ public static class BatalhaSetup
         return tmp;
     }
 
-    static Button CreateImageButton(Transform parent, string name, Sprite sprite, Vector2 pos, Vector2 size)
+    internal static Button CreateImageButton(Transform parent, string name, Sprite sprite, Vector2 pos, Vector2 size)
     {
         var rt = NewUI(name, parent);
         rt.anchoredPosition = pos;
@@ -1188,7 +1188,7 @@ public static class BatalhaSetup
         return btn;
     }
 
-    static void CopyButtonLook(Button source, Button target)
+    internal static void CopyButtonLook(Button source, Button target)
     {
         target.transition = source.transition;
         target.colors = source.colors;

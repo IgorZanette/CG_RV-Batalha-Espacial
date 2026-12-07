@@ -25,6 +25,12 @@ public class AreaPalette : MonoBehaviour
         new Area { fog = new Color(0.65f, 0.30f, 0.30f), light = new Color(1.00f, 0.70f, 0.65f), colorFilter = new Color(1.00f, 0.86f, 0.84f) },
     };
 
+    // Filtro da fase atual (StageVisuals), multiplicado pela paleta da área.
+    public static Color StageFilter = Color.white;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => StageFilter = Color.white;
+
     ColorAdjustments colorAdjustments;
     float shownProgress;
 
@@ -51,6 +57,6 @@ public class AreaPalette : MonoBehaviour
 
         AtmosphericTint.FogColor = Color.Lerp(areas[i].fog, areas[j].fog, t);
         if (globalLight != null) globalLight.color = Color.Lerp(areas[i].light, areas[j].light, t);
-        if (colorAdjustments != null) colorAdjustments.colorFilter.value = Color.Lerp(areas[i].colorFilter, areas[j].colorFilter, t);
+        if (colorAdjustments != null) colorAdjustments.colorFilter.value = Color.Lerp(areas[i].colorFilter, areas[j].colorFilter, t) * StageFilter;
     }
 }

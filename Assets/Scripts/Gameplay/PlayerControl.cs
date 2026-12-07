@@ -34,10 +34,18 @@ public class PlayerControl : MonoBehaviour
     [SerializeField] float tripleShotDuration = 8f;
     [SerializeField] int extraLifeBonusWhenFull = 100;
 
-    const int MAX_LIVES = 3;
+    [Header("Naves (loja)")]
+    [Tooltip("Um sprite por nave de ProgressionRules.Ships")]
+    [SerializeField] Sprite[] shipSprites;
+    [Tooltip("Ícone de vida do HUD para cada nave")]
+    [SerializeField] Sprite[] lifeIcons;
 
     GameObject[] healthDots;
     int lives;
+    int maxLives = ProgressionRules.BaseLives;
+    float baseSpeed;
+    float baseFireCooldown;
+    float effectiveFireCooldown;
     float speedMultiplier = 1f;
     float fireTimer;
     bool isInvulnerable;
@@ -49,6 +57,7 @@ public class PlayerControl : MonoBehaviour
 
     public float CurrentSpeed { get; private set; }
     public int Lives => lives;
+    public int MaxLives => maxLives;
     public bool IsInvulnerable => isInvulnerable;
     public bool HasShield => shieldTimer > 0f;
     public bool HasTripleShot => tripleShotTimer > 0f;
@@ -58,12 +67,32 @@ public class PlayerControl : MonoBehaviour
         Instance = this;
         spriteRenderer = GetComponent<SpriteRenderer>();
         shootAudio = GetComponent<AudioSource>();
+        baseSpeed = speed;
+        baseFireCooldown = fireCooldown;
+    }
+
+    // Melhorias da loja e nave escolhida.
+    void ApplyProgression()
+    {
+        var data = ProgressManager.Data;
+        var ship = ProgressManager.SelectedShip;
+        maxLives = ProgressionRules.MaxLives(data.livesLevel);
+        speed = baseSpeed * ProgressionRules.SpeedMultiplier(data.speedLevel, ship.speedBonus);
+        effectiveFireCooldown = ProgressionRules.FireCooldown(baseFireCooldown, data.fireRateLevel, ship.fireRateBonus);
+
+        int index = data.selectedShip;
+        if (shipSprites != null && index < shipSprites.Length && shipSprites[index] != null)
+        {
+            if (TryGetComponent(out Animator animator)) animator.enabled = false; // o Animator trocaria o sprite de volta
+            spriteRenderer.sprite = shipSprites[index];
+        }
     }
 
     public void Init()
     {
         gameObject.SetActive(true);
-        lives = MAX_LIVES;
+        ApplyProgression();
+        lives = maxLives;
 
         // desativar o GO interrompe a corrotina de invencibilidade no meio: resetar o estado
         StopAllCoroutines();
@@ -75,9 +104,19 @@ public class PlayerControl : MonoBehaviour
         if (shieldRenderer != null) shieldRenderer.enabled = false;
 
         healthDots = new GameObject[HealthBar.transform.childCount];
+        var icon = lifeIcons != null && ProgressManager.Data.selectedShip < lifeIcons.Length ? lifeIcons[ProgressManager.Data.selectedShip] : null;
         for (int i = 0; i < healthDots.Length; i++)
+        {
             healthDots[i] = HealthBar.transform.GetChild(i).gameObject;
+            if (icon != null && healthDots[i].TryGetComponent(out UnityEngine.UI.Image img)) img.sprite = icon;
+        }
         RefreshHealthDots();
+
+        if (ProgressManager.SelectedShip.startsWithShield)
+        {
+            shieldTimer = shieldDuration;
+            if (shieldRenderer != null) shieldRenderer.enabled = true;
+        }
 
         transform.position = Vector3.zero;
         speedMultiplier = 1f;
@@ -100,7 +139,7 @@ public class PlayerControl : MonoBehaviour
         fireTimer -= dt;
         if (fireTimer <= 0f && GameInput.FireHeld && !TimeScaleController.IsFrozen)
         {
-            fireTimer = fireCooldown;
+            fireTimer = effectiveFireCooldown;
             Shoot();
         }
 
@@ -282,7 +321,7 @@ public class PlayerControl : MonoBehaviour
                 break;
 
             case PowerUpType.ExtraLife:
-                if (lives < MAX_LIVES)
+                if (lives < maxLives)
                 {
                     lives++;
                     RefreshHealthDots();

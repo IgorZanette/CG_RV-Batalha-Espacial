@@ -6,6 +6,8 @@ public class AsteroidControl : MonoBehaviour, IPoolable
     public GameObject ExplosionGO;
 
     [SerializeField] float splitDriftSpeed = 1.2f;
+    [Tooltip("Variações de sprite sorteadas a cada spawn (vazio = mantém o sprite do prefab)")]
+    [SerializeField] Sprite[] variants;
 
     float speed;
     float scale = 1f;
@@ -32,6 +34,8 @@ public class AsteroidControl : MonoBehaviour, IPoolable
         isDestroyed = false;
         drift = Vector2.zero;
         spin = Random.Range(-40f, 40f);
+        if (variants != null && variants.Length > 0 && TryGetComponent(out SpriteRenderer sr))
+            sr.sprite = variants[Random.Range(0, variants.Length)];
         SetScale(1f);
     }
 
