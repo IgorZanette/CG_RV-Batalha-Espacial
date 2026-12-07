@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69910017a45b1b44ea4df49ee55db398, type: 3}
+  m_Name: Hard
+  m_EditorClassIdentifier: BatalhaEspacial.Core::DifficultySettings
+  displayName: Hard
+  rankingKey: Hard
+  matchDuration: 180
+  killsToWin: 8
+  enemySpawnInterval: 2
+  enemySpeed: 2.6
+  enemyFirstShotDelay: 0.8
+  enemyFireInterval: 1.6
+  enemyBulletSpeed: 5
+  enemyPoints: 50
+  straightWeight: 3
+  sineWeight: 2
+  diagonalWeight: 2
+  diveWeight: 2
+  asteroidSpawnInterval: 1.5
+  asteroidSpeed: 2.5
+  asteroidMaxScale: 4
+  asteroidBasePoints: 25
+  minSpawnInterval: 1
+  spawnRampStep: 30
+  spawnRampAmount: 1
+  portalMinTime: 60
+  portalMaxTime: 120
+  bossEnabled: 1
+  bossHealth: 20
+  bossPoints: 800
+  bossFireInterval: 1.1
+  powerUpDropChance: 0.1
+  timeBonusPerSecond: 8
