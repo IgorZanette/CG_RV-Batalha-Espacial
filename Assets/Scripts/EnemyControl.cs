@@ -57,20 +57,24 @@ public class EnemyControl : MonoBehaviour
     {
         if (isDestroyed) return;
 
-        if ((col.tag == "PlayerShipTag") || (col.tag == "PlayerBulletTag"))
-        {
-            PlayExplosion();
-            isDestroyed = true;
+        bool hitByBullet = col.CompareTag("PlayerBulletTag");
+        bool hitPlayer = col.CompareTag("PlayerShipTag");
+        if (!hitByBullet && !hitPlayer) return;
 
-            // incrementando a pontuacao
+        PlayExplosion();
+        isDestroyed = true;
+
+        // só o tiro do jogador conta como abate (regra de vitória) e dá pontos;
+        // colidir com a nave apenas destrói o inimigo
+        if (hitByBullet)
+        {
             scoreUITextGO.GetComponent<ScoreManager>().Score += 50;
 
-            // incrementando o contador de inimigos destruidos
             enemiesDestroyed++;
             UpdateEnemyDestroyedText();
-
-            Destroy (gameObject);
         }
+
+        Destroy (gameObject);
     }
 
     void PlayExplosion()

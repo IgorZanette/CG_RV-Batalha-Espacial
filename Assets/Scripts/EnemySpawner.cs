@@ -6,6 +6,9 @@ public class EnemySpawner : MonoBehaviour
 
     public float maxSpawnRateInSeconds = 5f;
 
+    const float MIN_SPAWN_INTERVAL = 1f;  // intervalo mínimo entre spawns
+    const float SPAWN_RATE_STEP = 30f;    // a cada N segundos o spawn fica mais rápido
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -38,30 +41,30 @@ public class EnemySpawner : MonoBehaviour
     {
         float spawnInNSeconds;
 
-        if (maxSpawnRateInSeconds > 1f)
+        if (maxSpawnRateInSeconds > MIN_SPAWN_INTERVAL)
         {
             // escolhendo um n° entre max e maxSpawnRateInSeconds
-            spawnInNSeconds = Random.Range(1f, maxSpawnRateInSeconds);
+            spawnInNSeconds = Random.Range(MIN_SPAWN_INTERVAL, maxSpawnRateInSeconds);
         } 
         else
-            spawnInNSeconds = 1f;
+            spawnInNSeconds = MIN_SPAWN_INTERVAL;
 
-        Invoke("SpawnEnemy", spawnInNSeconds);
+        Invoke(nameof(SpawnEnemy), spawnInNSeconds);
     }
 
     void IncreaseSpawnRate()
     {
-        if (maxSpawnRateInSeconds > 1f)
-            maxSpawnRateInSeconds--;
-        
-        if (maxSpawnRateInSeconds == 1f)
-            CancelInvoke("IncreaseSpawnRate");
+        maxSpawnRateInSeconds = Mathf.Max(MIN_SPAWN_INTERVAL, maxSpawnRateInSeconds - 1f);
+
+        // nunca comparar float com ==: 1.5 - 1 = 0.5 nunca seria igual a 1
+        if (maxSpawnRateInSeconds <= MIN_SPAWN_INTERVAL)
+            CancelInvoke(nameof(IncreaseSpawnRate));
     }
 
     public void UnscheduleEnemySpawner()
     {
-        CancelInvoke ("SpawnEnemy");
-        CancelInvoke ("IncreaseSpawnRate");
+        CancelInvoke(nameof(SpawnEnemy));
+        CancelInvoke(nameof(IncreaseSpawnRate));
     }
 
     public void ScheduleEnemySpawner()
@@ -76,8 +79,9 @@ public class EnemySpawner : MonoBehaviour
             maxSpawnRateInSeconds = 2f;
         }
 
-        Invoke("SpawnEnemy", maxSpawnRateInSeconds);
-        InvokeRepeating("IncreaseSpawnRate", 0f, 30f);
+        Invoke(nameof(SpawnEnemy), maxSpawnRateInSeconds);
+        // 1º aumento após SPAWN_RATE_STEP segundos (antes disparava no segundo 0)
+        InvokeRepeating(nameof(IncreaseSpawnRate), SPAWN_RATE_STEP, SPAWN_RATE_STEP);
     }
 
 }

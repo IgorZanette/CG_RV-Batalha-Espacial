@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class PlayerControl : MonoBehaviour
@@ -22,15 +24,32 @@ public class PlayerControl : MonoBehaviour
     const int MAX_LIVES = 3; // n max de vidas do jogador
     int lives; // n de vidas atual do jogador
 
+    [SerializeField] float invulnerableTime = 1.5f; // janela sem dano após ser atingido
+    [SerializeField] float blinkInterval = 0.1f;
+    bool isInvulnerable;
+    SpriteRenderer spriteRenderer;
+    AudioSource shootAudio;
+
     private Vector2 movement;
     private Vector2 shootDirection = Vector2.up; // sempre atira pra cima
 
     public float CurrentSpeed { get; private set; } // Velocidade atual usada no movimento
 
+    void Awake()
+    {
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        shootAudio = GetComponent<AudioSource>();
+    }
+
     public void Init()
     {
         lives = MAX_LIVES;
         gameObject.SetActive (true);
+
+        // desativar o GO interrompe a corrotina de invencibilidade no meio: resetar o estado
+        StopAllCoroutines();
+        isInvulnerable = false;
+        if (spriteRenderer != null) spriteRenderer.enabled = true;
 
         healthDots = new GameObject[HealthBar.transform.childCount];
 
@@ -44,7 +63,8 @@ public class PlayerControl : MonoBehaviour
         // resetando a posição do jogador na tela
         transform.position = new Vector2 (0, 0);
 
-        CurrentSpeed = 20f;
+        speedMultiplier = 1f;
+        CurrentSpeed = speed;
     }
 
     void Update()
@@ -81,12 +101,15 @@ public class PlayerControl : MonoBehaviour
 
         Move(movement, currentSpeed);
 
-        // Disparo (tecla espaço ou botão esquerdo)
+        // Disparo (tecla espaço ou botão esquerdo); o clique não atira se estiver sobre a UI
+        bool clickedGameArea = Mouse.current?.leftButton.wasPressedThisFrame == true &&
+            !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject());
+
         if (Time.timeScale != 0f && // verificando se estamos com o game pausado
-            (keyboard.spaceKey.wasPressedThisFrame || Mouse.current?.leftButton.wasPressedThisFrame == true)
+            (keyboard.spaceKey.wasPressedThisFrame || clickedGameArea)
         )
         {
-            GetComponent<AudioSource>().Play();
+            shootAudio.Play();
             ShootForward();
         }
 
@@ -134,25 +157,49 @@ public class PlayerControl : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D col)
     {
-        if (
-            col.CompareTag("EnemyShipTag") ||
-            col.CompareTag("EnemyBulletTag") ||
-            col.CompareTag("AsteroidEntityTag")
-        )
-        {
-            PlayExplosion();
-            lives--;
-            if (lives >= 0 && lives < healthDots.Length)
-            {
-                healthDots[lives].SetActive(false);
-            }
+        if (isInvulnerable || lives <= 0) return; // ignora dano durante a janela de invencibilidade
 
-            if (lives == 0)
-            {
-                GameManagerGO.GetComponent<GameManager>().SetGameManagerState(GameManager.GameManagerState.GameOver);
-                gameObject.SetActive(false);
-            }
+        if (
+            !col.CompareTag("EnemyShipTag") &&
+            !col.CompareTag("EnemyBulletTag") &&
+            !col.CompareTag("AsteroidEntityTag")
+        ) return;
+
+        TakeDamage();
+    }
+
+    void TakeDamage()
+    {
+        PlayExplosion();
+        lives--;
+        if (lives >= 0 && lives < healthDots.Length)
+        {
+            healthDots[lives].SetActive(false);
         }
+
+        if (lives <= 0)
+        {
+            GameManagerGO.GetComponent<GameManager>().SetGameManagerState(GameManager.GameManagerState.GameOver);
+            gameObject.SetActive(false);
+            return;
+        }
+
+        StartCoroutine(InvulnerabilityRoutine());
+    }
+
+    IEnumerator InvulnerabilityRoutine()
+    {
+        isInvulnerable = true;
+        float elapsed = 0f;
+        while (elapsed < invulnerableTime)
+        {
+            if (spriteRenderer != null)
+                spriteRenderer.enabled = !spriteRenderer.enabled; // efeito de piscar
+            yield return new WaitForSeconds(blinkInterval);   // respeita Time.timeScale (pausa)
+            elapsed += blinkInterval;
+        }
+        if (spriteRenderer != null) spriteRenderer.enabled = true;
+        isInvulnerable = false;
     }
 
     void PlayExplosion()

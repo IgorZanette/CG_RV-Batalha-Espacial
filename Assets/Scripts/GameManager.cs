@@ -113,9 +113,7 @@ public class GameManager : MonoBehaviour
                 SaveCurrentScoreToRanking();
                 EnemyControl.ResetEnemiesDestroyed(); 
 
-                enemySpawner.GetComponent<EnemySpawner>().UnscheduleEnemySpawner();
-                asteroidSpawner.GetComponent<AsteroidSpawner>().UnscheduleAsteroidSpawner();
-                portalSpawner.GetComponent<PortalSpawner>().UnschedulePortalSpawner();
+                ClearPlayfield();
 
                 GameOverGO.SetActive(true);
                 pauseButton.SetActive(false);
@@ -123,9 +121,8 @@ public class GameManager : MonoBehaviour
                 pauseMenu.SetActive(false);
                 enemyCountUI.SetActive(false);
 
-                Invoke("ChangeToOpeningState", 4f);
+                Invoke(nameof(ChangeToOpeningState), 4f);
                 gameTimer.StopTimer();
-                DestroyAllPortals();
                 
                 break;
 
@@ -134,9 +131,7 @@ public class GameManager : MonoBehaviour
                 SaveCurrentScoreToRanking();
                 EnemyControl.ResetEnemiesDestroyed(); 
 
-                enemySpawner.GetComponent<EnemySpawner>().UnscheduleEnemySpawner();
-                asteroidSpawner.GetComponent<AsteroidSpawner>().UnscheduleAsteroidSpawner();
-                portalSpawner.GetComponent<PortalSpawner>().UnschedulePortalSpawner();
+                ClearPlayfield();
 
                 YouWinGO.SetActive(true);
                 pauseButton.SetActive(false);
@@ -144,9 +139,8 @@ public class GameManager : MonoBehaviour
                 pauseMenu.SetActive(false);
                 enemyCountUI.SetActive(false);
 
-                Invoke("ChangeToOpeningState", 6f);
+                Invoke(nameof(ChangeToOpeningState), 6f);
                 gameTimer.StopTimer();
-                // DestroyAllPortals();
                 
                 break;
         }
@@ -173,6 +167,7 @@ public class GameManager : MonoBehaviour
 
     public void StartGamePlay()
     {
+        CancelInvoke(nameof(ChangeToOpeningState));
         EnemyControl.ResetEnemiesDestroyed();
 
         GMState = GameManagerState.Gameplay;
@@ -196,6 +191,7 @@ public class GameManager : MonoBehaviour
 
     public void ReplayGame()
     {
+        CancelInvoke(nameof(ChangeToOpeningState));
         Time.timeScale = 1f;
 
         gameTimer.ResetTimer();
@@ -207,14 +203,7 @@ public class GameManager : MonoBehaviour
         playerShip.GetComponent<PlayerControl>().Init();
         playerShip.SetActive(true);
 
-        DestroyAllEnemies();
-        DestroyAllAsteroids();
-        DestroyAllBullets();
-        DestroyAllPortals();
-
-        enemySpawner.GetComponent<EnemySpawner>().UnscheduleEnemySpawner();
-        asteroidSpawner.GetComponent<AsteroidSpawner>().UnscheduleAsteroidSpawner();
-        portalSpawner.GetComponent<PortalSpawner>().UnschedulePortalSpawner();
+        ClearPlayfield();
 
         enemySpawner.GetComponent<EnemySpawner>().ScheduleEnemySpawner();
         asteroidSpawner.GetComponent<AsteroidSpawner>().ScheduleAsteroidSpawner();
@@ -234,20 +223,14 @@ public class GameManager : MonoBehaviour
 
     public void ReturnToMainMenu()
     {
+        CancelInvoke(nameof(ChangeToOpeningState));
         gameTimer.ResetTimer();
 
         EnemyControl.ResetEnemiesDestroyed(); 
 
         Time.timeScale = 1f;
 
-        DestroyAllEnemies();
-        DestroyAllAsteroids();
-        DestroyAllBullets();
-        DestroyAllPortals();
-
-        enemySpawner.GetComponent<EnemySpawner>().UnscheduleEnemySpawner();
-        asteroidSpawner.GetComponent<AsteroidSpawner>().UnscheduleAsteroidSpawner();
-        portalSpawner.GetComponent<PortalSpawner>().UnschedulePortalSpawner();
+        ClearPlayfield();
 
         playerShip.SetActive(false);
 
@@ -308,6 +291,19 @@ public class GameManager : MonoBehaviour
     public void SetHardDifficulty()
     {
         DifficultyManager.CurrentDifficulty = DifficultyManager.Difficulty.Hard;
+    }
+
+    // para os spawners e remove inimigos, asteroides, tiros e portais da tela
+    void ClearPlayfield()
+    {
+        enemySpawner.GetComponent<EnemySpawner>().UnscheduleEnemySpawner();
+        asteroidSpawner.GetComponent<AsteroidSpawner>().UnscheduleAsteroidSpawner();
+        portalSpawner.GetComponent<PortalSpawner>().UnschedulePortalSpawner();
+
+        DestroyAllEnemies();
+        DestroyAllAsteroids();
+        DestroyAllBullets();
+        DestroyAllPortals();
     }
 
     void DestroyAllEnemies()

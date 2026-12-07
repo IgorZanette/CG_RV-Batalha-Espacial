@@ -11,6 +11,11 @@ public class SpeedometerNeedleUI : MonoBehaviour
     [SerializeField] private float minSpeed = 0f;
     [SerializeField] private float maxSpeed = 10f;
 
+    // ângulos da agulha na velocidade mínima e máxima (ajuste no Inspector conforme a arte do mostrador).
+    // Os valores padrão mantêm o comportamento anterior (450° → -270°, duas voltas).
+    [SerializeField] private float minAngle = 450f;
+    [SerializeField] private float maxAngle = -270f;
+
     private void Update()
     {
         if (player == null || needle == null) return;
@@ -22,7 +27,7 @@ public class SpeedometerNeedleUI : MonoBehaviour
         float t = (speed - minSpeed) / (maxSpeed - minSpeed);
 
         // interpola entre minAngle e maxAngle
-        float angle = Mathf.Lerp(450f, -270f, t);
+        float angle = Mathf.Lerp(minAngle, maxAngle, t);
 
         // aplica rotação no eixo Z
         Vector3 rotation = needle.localEulerAngles;

@@ -40,14 +40,18 @@ public class AsteroidControl : MonoBehaviour
     {   
         if (isDestroyed) return;
 
-        if ((col.tag == "PlayerShipTag") || (col.tag == "PlayerBulletTag"))
-        {
-            PlayExplosion();
-            isDestroyed = true;
+        bool hitByBullet = col.CompareTag("PlayerBulletTag");
+        bool hitPlayer = col.CompareTag("PlayerShipTag");
+        if (!hitByBullet && !hitPlayer) return;
 
+        PlayExplosion();
+        isDestroyed = true;
+
+        // só o tiro do jogador dá pontos; colidir com a nave apenas destrói o asteroide
+        if (hitByBullet)
             scoreUITextGO.GetComponent<ScoreManager>().Score += 25;
-            Destroy (gameObject);
-        }
+
+        Destroy (gameObject);
     }
 
     void PlayExplosion()
