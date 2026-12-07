@@ -1,0 +1,27 @@
+# Normaliza finais de linha
+* text=auto
+
+# Arquivos YAML da Unity: merge semântico com o UnityYAMLMerge
+# (configure em .git/config: [merge "unityyamlmerge"] driver = '<Unity>/Editor/Data/Tools/UnityYAMLMerge.exe' merge -p %O %B %A %A)
+*.unity    merge=unityyamlmerge eol=lf
+*.prefab   merge=unityyamlmerge eol=lf
+*.asset    merge=unityyamlmerge eol=lf
+*.mat      merge=unityyamlmerge eol=lf
+*.anim     merge=unityyamlmerge eol=lf
+*.controller merge=unityyamlmerge eol=lf
+*.mixer    merge=unityyamlmerge eol=lf
+*.meta     merge=unityyamlmerge eol=lf
+
+*.cs   text diff=csharp
+*.shader text
+
+# Binários
+*.png  binary
+*.jpg  binary
+*.psd  binary
+*.wav  binary
+*.mp3  binary
+*.ogg  binary
+*.ttf  binary
+*.otf  binary
+*.fbx  binary
